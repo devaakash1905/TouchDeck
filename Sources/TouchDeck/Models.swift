@@ -338,6 +338,7 @@ public struct TouchDeckConfig: Codable, Equatable {
     public var freezeCursorWhenActive: Bool
     public var hapticsEnabled: Bool
     public var showHUDWhenActive: Bool
+    public var showSystemSliderOSD: Bool
     public var hudOpacity: Double
     public var hudScale: Double
     public var edgeWidthFraction: Double
@@ -352,6 +353,72 @@ public struct TouchDeckConfig: Codable, Equatable {
     public var topButtons: [DeckButtonItem]
     public var gestures: [GestureTemplate]
 
+    public init(
+        triggerModifier: TriggerModifier,
+        activationDelayMs: Double,
+        freezeCursorWhenActive: Bool,
+        hapticsEnabled: Bool,
+        showHUDWhenActive: Bool,
+        showSystemSliderOSD: Bool = true,
+        hudOpacity: Double,
+        hudScale: Double,
+        edgeWidthFraction: Double,
+        topBarHeightFraction: Double,
+        bottomStripHeightFraction: Double,
+        leftEdgeMode: EdgeSliderMode,
+        rightEdgeMode: EdgeSliderMode,
+        bottomStripMode: BottomStripMode,
+        invertSliders: Bool,
+        sliderSensitivity: Double,
+        gestureConfidenceThreshold: Double,
+        topButtons: [DeckButtonItem],
+        gestures: [GestureTemplate]
+    ) {
+        self.triggerModifier = triggerModifier
+        self.activationDelayMs = activationDelayMs
+        self.freezeCursorWhenActive = freezeCursorWhenActive
+        self.hapticsEnabled = hapticsEnabled
+        self.showHUDWhenActive = showHUDWhenActive
+        self.showSystemSliderOSD = showSystemSliderOSD
+        self.hudOpacity = hudOpacity
+        self.hudScale = hudScale
+        self.edgeWidthFraction = edgeWidthFraction
+        self.topBarHeightFraction = topBarHeightFraction
+        self.bottomStripHeightFraction = bottomStripHeightFraction
+        self.leftEdgeMode = leftEdgeMode
+        self.rightEdgeMode = rightEdgeMode
+        self.bottomStripMode = bottomStripMode
+        self.invertSliders = invertSliders
+        self.sliderSensitivity = sliderSensitivity
+        self.gestureConfidenceThreshold = gestureConfidenceThreshold
+        self.topButtons = topButtons
+        self.gestures = gestures
+    }
+
+    public init(from decoder: Decoder) throws {
+        let defaults = TouchDeckConfig.makeDefault()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.triggerModifier = try c.decodeIfPresent(TriggerModifier.self, forKey: .triggerModifier) ?? defaults.triggerModifier
+        self.activationDelayMs = try c.decodeIfPresent(Double.self, forKey: .activationDelayMs) ?? defaults.activationDelayMs
+        self.freezeCursorWhenActive = try c.decodeIfPresent(Bool.self, forKey: .freezeCursorWhenActive) ?? defaults.freezeCursorWhenActive
+        self.hapticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? defaults.hapticsEnabled
+        self.showHUDWhenActive = try c.decodeIfPresent(Bool.self, forKey: .showHUDWhenActive) ?? defaults.showHUDWhenActive
+        self.showSystemSliderOSD = try c.decodeIfPresent(Bool.self, forKey: .showSystemSliderOSD) ?? true
+        self.hudOpacity = try c.decodeIfPresent(Double.self, forKey: .hudOpacity) ?? defaults.hudOpacity
+        self.hudScale = try c.decodeIfPresent(Double.self, forKey: .hudScale) ?? defaults.hudScale
+        self.edgeWidthFraction = try c.decodeIfPresent(Double.self, forKey: .edgeWidthFraction) ?? defaults.edgeWidthFraction
+        self.topBarHeightFraction = try c.decodeIfPresent(Double.self, forKey: .topBarHeightFraction) ?? defaults.topBarHeightFraction
+        self.bottomStripHeightFraction = try c.decodeIfPresent(Double.self, forKey: .bottomStripHeightFraction) ?? defaults.bottomStripHeightFraction
+        self.leftEdgeMode = try c.decodeIfPresent(EdgeSliderMode.self, forKey: .leftEdgeMode) ?? defaults.leftEdgeMode
+        self.rightEdgeMode = try c.decodeIfPresent(EdgeSliderMode.self, forKey: .rightEdgeMode) ?? defaults.rightEdgeMode
+        self.bottomStripMode = try c.decodeIfPresent(BottomStripMode.self, forKey: .bottomStripMode) ?? defaults.bottomStripMode
+        self.invertSliders = try c.decodeIfPresent(Bool.self, forKey: .invertSliders) ?? defaults.invertSliders
+        self.sliderSensitivity = try c.decodeIfPresent(Double.self, forKey: .sliderSensitivity) ?? defaults.sliderSensitivity
+        self.gestureConfidenceThreshold = try c.decodeIfPresent(Double.self, forKey: .gestureConfidenceThreshold) ?? defaults.gestureConfidenceThreshold
+        self.topButtons = try c.decodeIfPresent([DeckButtonItem].self, forKey: .topButtons) ?? defaults.topButtons
+        self.gestures = try c.decodeIfPresent([GestureTemplate].self, forKey: .gestures) ?? defaults.gestures
+    }
+
     public static func makeDefault() -> TouchDeckConfig {
         TouchDeckConfig(
             triggerModifier: .command,
@@ -359,6 +426,7 @@ public struct TouchDeckConfig: Codable, Equatable {
             freezeCursorWhenActive: true,
             hapticsEnabled: true,
             showHUDWhenActive: false,
+            showSystemSliderOSD: true,
             hudOpacity: 0.94,
             hudScale: 1.0,
             edgeWidthFraction: 0.135,
