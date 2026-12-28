@@ -15,6 +15,10 @@ Edge sliders · Top-bar action buttons · Shape & letter drawing · Compact volu
 
 <br/>
 
+![TouchDeck Animated Demo](docs/touchdeck-demo.gif)
+
+<br/>
+
 ![TouchDeck Trackpad Control Map](docs/touchdeck-layout.png)
 
 </div>
