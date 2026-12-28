@@ -5,6 +5,7 @@ import SwiftUI
 public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var state: AppState!
     private var hudController: HUDWindowController!
+    private var sliderOSDController: SliderOSDController!
     private var statusItem: NSStatusItem!
     private var studioWindow: NSWindow?
     private var statusMenu = NSMenu()
@@ -15,10 +16,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
     public func applicationDidFinishLaunching(_ notification: Notification) {
         state = AppState()
         hudController = HUDWindowController(state: state)
+        sliderOSDController = SliderOSDController()
 
         state.onHUDVisibilityChange = { [weak self] visible in
             self?.hudController.setVisible(visible)
             self?.refreshMenuState()
+        }
+        state.onSliderOSDChange = { [weak self] kind, value, isMuted in
+            self?.sliderOSDController.show(kind: kind, value: value, isMuted: isMuted)
         }
 
         setupMenuBar()
