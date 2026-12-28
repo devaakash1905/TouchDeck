@@ -12,18 +12,6 @@ private final class SliderOSDModel: ObservableObject {
     @Published var value: Float = 0.5
     @Published var isMuted: Bool = false
 
-    var symbolName: String {
-        switch kind {
-        case .brightness:
-            return value < 0.35 ? "sun.min.fill" : "sun.max.fill"
-        case .volume:
-            if isMuted || value <= 0.005 { return "speaker.slash.fill" }
-            if value < 0.33 { return "speaker.wave.1.fill" }
-            if value < 0.66 { return "speaker.wave.2.fill" }
-            return "speaker.wave.3.fill"
-        }
-    }
-
     var title: String {
         switch kind {
         case .brightness:
@@ -43,69 +31,57 @@ private struct SliderOSDView: View {
         let clamped = max(0, min(1, model.isMuted && model.kind == .volume ? 0 : model.value))
         let pct = Int((clamped * 100).rounded())
 
-        VStack(spacing: 14) {
-            Spacer(minLength: 4)
+        VStack(spacing: 7) {
+            HStack {
+                Text(model.title)
+                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.84))
+                Spacer()
+                Text("\(pct)%")
+                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.95))
+                    .monospacedDigit()
+            }
 
-            Image(systemName: model.symbolName)
-                .font(.system(size: 56, weight: .regular))
-                .foregroundStyle(.white.opacity(0.94))
-                .frame(height: 62)
-                .contentTransition(.symbolEffect(.replace))
-                .shadow(color: .black.opacity(0.18), radius: 6, x: 0, y: 2)
+            // Classic macOS 16-segment brightness/volume meter (compact, no big icon)
+            HStack(spacing: 2.5) {
+                ForEach(0..<segmentCount, id: \.self) { idx in
+                    let start = Float(idx) / Float(segmentCount)
+                    let end = Float(idx + 1) / Float(segmentCount)
+                    let fill = max(0, min(1, (clamped - start) / max(end - start, 0.001)))
 
-            VStack(spacing: 6) {
-                HStack {
-                    Text(model.title)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.78))
-                    Spacer()
-                    Text("\(pct)%")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.88))
-                        .monospacedDigit()
-                }
-                .padding(.horizontal, 18)
-
-                // Classic macOS 16-segment brightness/volume meter
-                HStack(spacing: 2.5) {
-                    ForEach(0..<segmentCount, id: \.self) { idx in
-                        let start = Float(idx) / Float(segmentCount)
-                        let end = Float(idx + 1) / Float(segmentCount)
-                        let fill = max(0, min(1, (clamped - start) / max(end - start, 0.001)))
-
-                        GeometryReader { g in
-                            ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                                    .fill(Color.white.opacity(0.18))
-                                if fill > 0.01 {
-                                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                                        .fill(Color.white.opacity(0.95))
-                                        .frame(width: max(2, g.size.width * CGFloat(fill)))
-                                }
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                                .fill(Color.white.opacity(0.18))
+                            if fill > 0.01 {
+                                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                                    .fill(Color.white.opacity(0.96))
+                                    .frame(width: max(2, g.size.width * CGFloat(fill)))
                             }
                         }
-                        .frame(height: 7)
                     }
+                    .frame(height: 6)
                 }
-                .padding(.horizontal, 18)
             }
-            .padding(.bottom, 14)
         }
-        .frame(width: 204, height: 192)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(width: 244)
         .background(
             ZStack {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(.ultraThinMaterial)
                     .environment(\.colorScheme, .dark)
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(Color(red: 0.11, green: 0.12, blue: 0.15).opacity(0.58))
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color(red: 0.09, green: 0.10, blue: 0.13).opacity(0.66))
             }
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
         )
-        .shadow(color: .black.opacity(0.32), radius: 22, x: 0, y: 10)
+        .shadow(color: .black.opacity(0.32), radius: 16, x: 0, y: 6)
     }
 }
 
@@ -117,7 +93,7 @@ public final class SliderOSDController {
     private var isShown = false
 
     public init() {
-        let size = NSSize(width: 240, height: 228)
+        let size = NSSize(width: 276, height: 82)
         panel = NSPanel(
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -182,7 +158,7 @@ public final class SliderOSDController {
         let size = panel.frame.size
         let vf = screen.visibleFrame
         let x = vf.midX - size.width / 2
-        let y = vf.minY + 110
+        let y = vf.minY + 64
         panel.setFrameOrigin(NSPoint(x: x, y: y))
     }
 }
