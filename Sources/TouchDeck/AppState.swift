@@ -61,6 +61,8 @@ public final class AppState: ObservableObject {
 
     /// Callback invoked whenever HUD visibility should change.
     public var onHUDVisibilityChange: ((Bool) -> Void)?
+    /// Callback invoked whenever brightness/volume changes so a native-style OSD pill appears.
+    public var onSliderOSDChange: ((SliderOSDKind, Float, Bool) -> Void)?
 
     public init() {
         self.config = ConfigStore.load()
@@ -392,7 +394,11 @@ public final class AppState: ObservableObject {
                 // Refresh mute/audio state after mute toggle
                 Task { @MainActor [weak self] in
                     try? await Task.sleep(nanoseconds: 80_000_000)
-                    self?.syncSystemValues()
+                    guard let self else { return }
+                    self.syncSystemValues()
+                    if btn.action.kind == .builtIn && btn.action.builtIn == .toggleMute && self.config.showSystemSliderOSD {
+                        self.onSliderOSDChange?(.volume, self.volume, self.isMuted)
+                    }
                 }
             }
             hoveredButtonIndex = nil
@@ -430,6 +436,9 @@ public final class AppState: ObservableObject {
             let prevStep = lastSliderStep[zone] ?? Int(brightness * 16)
             let newStep = Int((raw * 16).rounded())
             brightness = raw
+            if config.showSystemSliderOSD {
+                onSliderOSDChange?(.brightness, raw, false)
+            }
             if newStep != prevStep {
                 lastSliderStep[zone] = newStep
                 haptics.play(.tick, enabled: config.hapticsEnabled)
@@ -445,6 +454,9 @@ public final class AppState: ObservableObject {
             let newStep = Int((raw * 16).rounded())
             volume = raw
             if raw > 0.01 { isMuted = false }
+            if config.showSystemSliderOSD {
+                onSliderOSDChange?(.volume, raw, isMuted)
+            }
             if newStep != prevStep {
                 lastSliderStep[zone] = newStep
                 haptics.play(.tick, enabled: config.hapticsEnabled)
@@ -546,6 +558,14 @@ public final class AppState: ObservableObject {
                 isSuccess: true
             )
             system.execute(match.template.action)
+            if match.template.action.kind == .builtIn && match.template.action.builtIn == .toggleMute && config.showSystemSliderOSD {
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: 80_000_000)
+                    guard let self else { return }
+                    self.syncSystemValues()
+                    self.onSliderOSDChange?(.volume, self.volume, self.isMuted)
+                }
+            }
         } else {
             // Check path length so tiny taps don't annoy user
             var len: CGFloat = 0
