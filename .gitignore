@@ -1,0 +1,11 @@
+# Build artifacts
+.build/
+*.app/
+*.zip
+*.icns
+.swiftpm/
+
+# macOS
+.DS_Store
+*.swp
+*~
