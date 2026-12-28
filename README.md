@@ -31,6 +31,7 @@ Hold a modifier key (default: **Command `⌘`**) to temporarily turn your trackp
   - Slide up/down on the **left edge** for **Display Brightness** (or switch to Volume / Smooth Scroll / Disabled).
   - Slide up/down on the **right edge** for **System Volume** (or switch to Brightness / Smooth Scroll / Disabled).
   - Crisp Taptic Engine detent ticks at every step.
+  - **Native macOS-style Brightness & Volume Indicator** — frosted 16-segment HUD pill (just like pressing your keyboard keys) fades in while sliding in the background and auto-hides after 1 second.
 - **Top Edge Action Row**
   - Software Touch Bar with up to **6 customizable buttons** (default: Capture Area, Mute, Play/Pause, Mission Control, Lock Screen).
   - Supports **System Actions, Open App, Open URL, Apple Shortcuts, Type Text, Keystrokes, and Shell Commands**.
@@ -73,7 +74,7 @@ Hold a modifier key (default: **Command `⌘`**) to temporarily turn your trackp
 ## Download & Install (Free)
 
 ### Option 1: Prebuilt App (Recommended)
-1. Download **`TouchDeck-v1.0.0-macos-arm64.zip`** from the [Releases](https://github.com/devaakash1905/TouchDeck/releases) page.
+1. Download **`TouchDeck-v1.1.0-macos-arm64.zip`** from the [Releases](https://github.com/devaakash1905/TouchDeck/releases) page.
 2. Unzip and drag **`TouchDeck.app`** into `/Applications`.
 3. Because TouchDeck is free and not notarized with a paid Apple Developer ID, on first launch macOS may show a Gatekeeper warning — either **Right-click → Open** once, or run:
    ```bash
