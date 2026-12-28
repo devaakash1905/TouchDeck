@@ -209,9 +209,13 @@ private struct OverviewTabView: View {
                         Divider()
 
                         HStack {
-                            Toggle("Show floating HUD overlay (optional)", isOn: $state.config.showHUDWhenActive)
+                            Toggle("Show macOS-style brightness & volume indicator", isOn: $state.config.showSystemSliderOSD)
                             Spacer()
-                            if state.config.showHUDWhenActive {
+                            Toggle("Floating trackpad HUD", isOn: $state.config.showHUDWhenActive)
+                        }
+                        if state.config.showHUDWhenActive {
+                            HStack {
+                                Spacer()
                                 Text("Scale")
                                     .font(.system(size: 12))
                                     .foregroundStyle(.secondary)
